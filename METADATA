@@ -1,0 +1,17 @@
+name: "opentelemetry-java"
+description:
+    "opentelemetry-java is the home of the Java implementation of the "
+    "OpenTelemetry API for recording telemetry, and SDK for managing telemetry "
+    "recorded by the API. "
+
+third_party {
+  identifier {
+    type: "Git"
+    value: "https://github.com/open-telemetry/opentelemetry-java"
+    primary_source: true
+    version: "c280308a056b0a434908e6c8b966f95ad1d58f64"
+  }
+  version: "c280308a056b0a434908e6c8b966f95ad1d58f64"
+  last_upgrade_date { year: 2026 month: 3 day: 11 }
+  license_type: NOTICE
+}
