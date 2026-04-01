@@ -1,0 +1,153 @@
+package {
+    default_applicable_licenses: ["opentelemetry_license"],
+}
+
+license {
+    name: "opentelemetry_license",
+    visibility: [":__subpackages__"],
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: ["LICENSE"],
+}
+
+java_library_host {
+    name: "opentelemetry-context",
+    srcs: ["context/src/main/java/**/*.java"],
+    libs: [
+        "jsr305",
+        "error_prone_annotations",
+    ],
+    visibility: ["//external/selenium:__subpackages__"],
+}
+
+java_library_host {
+    name: "opentelemetry-api",
+    srcs: [
+        "api/all/src/main/java/**/*.java",
+        "api/incubator/src/main/java/**/*.java",
+    ],
+    libs: [
+        "jsr305",
+        "error_prone_annotations",
+        "auto_value_annotations",
+        "auto_value_memoized_extension_annotations",
+    ],
+    static_libs: ["opentelemetry-context"],
+    visibility: ["//visibility:public"],
+    plugins: ["auto_value_plugin"],
+}
+
+genrule {
+    name: "opentelemetry-version-gen",
+    out: ["io/opentelemetry/sdk/common/internal/OtelVersion.java"],
+    cmd: "echo 'package io.opentelemetry.sdk.common.internal;' > $(out) && " +
+        "echo 'public final class OtelVersion {' >> $(out) && " +
+        "echo '  public static final String VERSION = \"1.40.0\";' >> $(out) && " +
+        "echo '  private OtelVersion() {}' >> $(out) && " +
+        "echo '}' >> $(out)",
+}
+
+java_library_host {
+    name: "opentelemetry-sdk-common",
+    srcs: [
+        "sdk/common/src/main/java/**/*.java",
+        ":opentelemetry-version-gen",
+    ],
+    static_libs: ["opentelemetry-api"],
+    libs: [
+        "jsr305",
+        "error_prone_annotations",
+        "auto_value_annotations",
+    ],
+    plugins: ["auto_value_plugin"],
+    visibility: ["//external/selenium:__subpackages__"],
+}
+
+java_library_host {
+    name: "opentelemetry-sdk-trace",
+    srcs: [
+        "sdk/trace/src/main/java/**/*.java",
+        "sdk/trace-shaded-deps/src/main/java/**/*.java",
+    ],
+    static_libs: [
+        "opentelemetry-api",
+        "opentelemetry-context",
+        "opentelemetry-sdk-common",
+        "jctools-core",
+    ],
+    libs: [
+        "jsr305",
+        "error_prone_annotations",
+        "auto_value_annotations",
+        "auto_value_memoized_extension_annotations",
+    ],
+    plugins: ["auto_value_plugin"],
+    visibility: ["//visibility:private"],
+}
+
+java_library_host {
+    name: "opentelemetry-sdk-metrics",
+    srcs: ["sdk/metrics/src/main/java/**/*.java"],
+    static_libs: [
+        "opentelemetry-api",
+        "opentelemetry-context",
+        "opentelemetry-sdk-common",
+    ],
+    libs: [
+        "jsr305",
+        "error_prone_annotations",
+        "auto_value_annotations",
+        "animal-sniffer-annotations",
+    ],
+    plugins: ["auto_value_plugin"],
+    visibility: ["//visibility:private"],
+}
+
+java_library_host {
+    name: "opentelemetry-sdk-logs",
+    srcs: ["sdk/logs/src/main/java/**/*.java"],
+    static_libs: [
+        "opentelemetry-api",
+        "opentelemetry-context",
+        "opentelemetry-sdk-common",
+    ],
+    libs: [
+        "jsr305",
+        "error_prone_annotations",
+        "auto_value_annotations",
+    ],
+    plugins: ["auto_value_plugin"],
+    visibility: ["//visibility:private"],
+}
+
+java_library_host {
+    name: "opentelemetry-sdk",
+    srcs: [
+        "sdk/all/src/main/java/**/*.java",
+        "sdk-extensions/autoconfigure/src/main/java/**/*.java",
+        "sdk-extensions/autoconfigure-spi/src/main/java/**/*.java",
+    ],
+    static_libs: [
+        "opentelemetry-api",
+        "opentelemetry-sdk-common",
+        "opentelemetry-sdk-trace",
+        "opentelemetry-sdk-metrics",
+        "opentelemetry-sdk-logs",
+    ],
+    libs: [
+        "jsr305",
+        "auto_value_annotations",
+        "error_prone_annotations",
+        "auto_value_memoized_extension_annotations",
+    ],
+    plugins: ["auto_value_plugin"],
+    visibility: ["//external/selenium:__subpackages__"],
+}
+
+java_library_host {
+    name: "otel-selenium-api",
+    static_libs: [
+        "opentelemetry-api",
+        "opentelemetry-context",
+    ],
+    visibility: ["//external/selenium:__subpackages__"],
+}
